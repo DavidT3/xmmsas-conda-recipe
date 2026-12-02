@@ -1,2 +1,49 @@
-# xmmsas-conda-recipe
-A conda recipe that will prepare XMM's SAS software for distribution through a conda channel.
+# Conda package for XMM SAS
+
+This repository contains a Conda recipe for XMM-Newton's SAS (Science Analysis System) software.
+
+The recipe packages SAS pre-built binaries (no source build) from the HEASARC distribution:
+
+- **Linux-64**: Ubuntu 24.04 pre-built tarball (glibc 2.39)
+- **macOS-64 / macOS-arm64**: macOS 14.6.1 (Sonoma) x86_64 tarball. There is no Apple Silicon build published by the ESA/XMM-Newton team; the same x86_64 binaries ship in both `osx-64` and `osx-arm64` packages. On Apple Silicon Macs, these run via Rosetta 2 (macOS 14.6.1 notes list this as supported via Rosetta). No ARM64-native build exists.
+
+SAS is distributed alongside HEASoft through the HEASARC channel; the package depends on the `heasoft` package from that channel (no explicit version pin — rattler-build solves it).
+
+## How to install XMM SAS through Conda
+
+The Conda-packaged version of XMM SAS is hosted on a Conda community channel (https://anaconda.org/channels/davidt3).
+
+To create a minimal new Conda environment (`xmmsas-env`) with XMM SAS installed, you could use the following command:
+
+```bash
+conda create -c https://heasarc.gsfc.nasa.gov/FTP/software/conda -c conda-forge -n xmmsas-env davidt3::xmmsas
+```
+
+The HEASARC channel is specified as an allowed source of packages (`-c https://heasarc.gsfc.nasa.gov/FTP/software/conda`) because the XMM SAS package will install HEASoft as a dependency.
+
+## Build
+
+We use rattler-build to create this conda package — the build environment can be created by:
+
+```bash
+conda create -n rattler-conda-build rattler-build rattler-index
+```
+
+A local build is triggered from the `recipe/` directory:
+
+```bash
+cd recipe
+rattler-build build \
+  --recipe recipe.yaml \
+  -c https://heasarc.gsfc.nasa.gov/FTP/software/conda/ \
+  -c conda-forge \
+  --keep-build
+```
+
+## Tests
+
+See [tests/README.md](tests/README.md) for how to run a post-install smoke test locally. CI runs the same smoke test (`build-xmmsas.yml`).
+
+## Website monitor
+
+`.github/workflows/webchanges-monitor.yml` watches the ESA SAS download page (`https://www.cosmos.esa.int/web/xmm-newton/sas-download`) weekly and opens an issue on change, mirroring the eSASS4DR1 monitor.

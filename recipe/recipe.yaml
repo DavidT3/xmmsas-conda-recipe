@@ -1,0 +1,66 @@
+# Recipe for XMM-Newton's SAS (Science Analysis Software System)
+# SAS is distributed as pre-built binaries by the ESA/HEASARC team; this package
+# unpacks and re-packages them (no source build).
+context:
+  name: xmmsas
+  version: ${{ version|default("22.1.0") }}
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  # Linux-64: pre-built Ubuntu 24.04 tarball (glibc 2.39)
+  # Note: the file contains nested archives (common-config, common-doc, ...);
+  # recipe/build.sh handles the extraction and installation.
+  - if: target_platform == "linux-64"
+    then:
+      url: https://heasarc.gsfc.nasa.gov/FTP/xmm/software/sas/22.1.0/Linux/Ubuntu24.04/sas_22.1.0-Ubuntu24.04.tgz
+      # sha256 pending: downloading the tarball to pin this
+      sha256: PENDING_SHA256_LINUX
+      file_name: sas_22.1.0-Ubuntu24.04.tgz
+  # macOS: 14.6.1 (Sonoma) x86_64 pre-built tarball.
+  # No Apple Silicon build exists; the same tarball ships in both osx-64 and
+  # osx-arm64 packages (works via Rosetta 2 on M1/M2/M3 Macs).
+  - if: target_platform == "osx-64"
+    then:
+      url: https://heasarc.gsfc.nasa.gov/FTP/xmm/software/sas/22.1.0/macOS/14.6/sas_22.1.0-a8f2c2afa-20250303-macOS14.6.1-gcc13.3.0-x86_64.tgz
+      # sha256 pending: downloading the tarball to pin this
+      sha256: PENDING_SHA256_OSX
+      file_name: sas_22.1.0-macOS14.6.1-gcc13.3.0-x86_64.tgz
+  - if: target_platform == "osx-arm64"
+    then:
+      url: https://heasarc.gsfc.nasa.gov/FTP/xmm/software/sas/22.1.0/macOS/14.6/sas_22.1.0-a8f2c2afa-20250303-macOS14.6.1-gcc13.3.0-x86_64.tgz
+      # sha256 pending: downloading the tarball to pin this
+      sha256: PENDING_SHA256_OSX
+      file_name: sas_22.1.0-macOS14.6.1-gcc13.3.0-x86_64.tgz
+
+build:
+  number: 0
+  script: build.sh
+  skip:
+    - win
+
+# Pre-built distribution: no compilers/toolchain needed.
+# SAS depends on HEASoft (pulled in from the HEASARC channel).
+requirements:
+  host:
+    - heasoft
+  run:
+    - heasoft
+
+tests:
+  # Placeholder smoke test — replace with the real SAS tool once the tarball
+  # structure is inspected (see recipe/build.sh).
+  - script:
+      - ls $PREFIX/xmmsas
+
+about:
+  homepage: https://www.cosmos.esa.int/web/xmm-newton/sas-download
+  license: BSD-3-Clause
+  documentation: https://www.cosmos.esa.int/web/xmm-newton/sas-download
+  summary: "XMM-Newton Science Analysis Software System"
+  description: |
+    A packaged version of the XMM-Newton SAS (Science Analysis Software System).
+    Pre-built binaries from the HEASARC distribution; depends on HEASoft from the
+    HEASARC channel.

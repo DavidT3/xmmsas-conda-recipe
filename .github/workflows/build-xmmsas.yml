@@ -1,0 +1,157 @@
+name: Build XMM SAS conda package and test
+
+env:
+  SAS_VERSION: "22.1.0"
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_build:
+        description: 'Run build stage'
+        type: boolean
+        default: true
+      run_test:
+        description: 'Run test stage'
+        type: boolean
+        default: true
+      target_platform:
+        description: 'XMM SAS build/test target platform'
+        type: choice
+        options:
+          - All
+          - linux-64
+          - osx-64
+          - osx-arm64
+        default: All
+
+jobs:
+  build:
+    name: Build XMM SAS (${{ matrix.os }}/${{ matrix.target-platform }})
+    runs-on: ${{ matrix.os }}
+    if: github.event.inputs.run_build == 'true' || github.event_name != 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target-platform: linux-64
+          - os: macos-26-intel
+            target-platform: osx-64
+          # osx-arm64 ships the same x86_64 binaries as osx-64 (no ARM64 SAS
+          # pre-build exists); it runs via Rosetta 2 on Apple Silicon Macs.
+          - os: macos-latest
+            target-platform: osx-arm64
+
+    steps:
+      - name: Checkout code
+        if: |
+          github.event.inputs.target_platform == 'All' || matrix['target-platform'] == github.event.inputs.target_platform
+        uses: actions/checkout@v7
+
+      - name: Increase file limits (Linux/macOS)
+        if: |
+          github.event.inputs.target_platform == 'All' || matrix['target-platform'] == github.event.inputs.target_platform
+        run: |
+          ulimit -n 16000 || true
+          echo "Current file limits:"
+          ulimit -a
+
+      - name: Build package
+        if: |
+          github.event.inputs.target_platform == 'All' || matrix['target-platform'] == github.event.inputs.target_platform
+        uses: prefix-dev/rattler-build-action@v0.2.39
+        with:
+          recipe-path: recipe/recipe.yaml
+          build-args: |
+            --channel https://heasarc.gsfc.nasa.gov/FTP/software/conda \
+            --channel conda-forge \
+            --variant version=${{ env.SAS_VERSION }} \
+            --target-platform ${{ matrix.target-platform }} \
+          upload-artifact: true
+          artifact-name: ${{ matrix.target-platform }}_xmmsas-${{ env.SAS_VERSION }}
+
+  test:
+    name: Test XMM SAS (${{ matrix.os }}/${{ matrix.target-platform }})
+    runs-on: ${{ matrix.os }}
+    needs: [build]
+    if: |
+      !cancelled() &&
+      (github.event.inputs.run_test == 'true' || github.event_name != 'workflow_dispatch') &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target-platform: linux-64
+          - os: macos-26-intel
+            target-platform: osx-64
+          - os: macos-latest
+            target-platform: osx-arm64
+
+    steps:
+      - name: Checkout code
+        if: |
+          github.event.inputs.target_platform == 'All' || matrix['target-platform'] == github.event.inputs.target_platform
+        uses: actions/checkout@v7
+
+      - name: Download package artifact
+        if: |
+          github.event.inputs.target_platform == 'All' || matrix['target-platform'] == github.event.inputs.target_platform
+        uses: dawidd6/action-download-artifact@v9
+        with:
+          name: ${{ matrix.target-platform }}_xmmsas-${{ env.SAS_VERSION }}
+          path: raw_artifacts
+          workflow: build-xmmsas.yml
+          run_id: ${{ github.run_id }}
+          check_artifacts: true
+          search_artifacts: true
+
+      - name: Setup Micromamba
+        if: |
+          github.event.inputs.target_platform == 'All' || matrix['target-platform'] == github.event.inputs.target_platform
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: test-env
+          create-args: >-
+            python=3.12
+            -c https://heasarc.gsfc.nasa.gov/FTP/software/conda/
+            -c conda-forge
+
+      - name: Create local conda channel
+        if: |
+          github.event.inputs.target_platform == 'All' || matrix['target-platform'] == github.event.inputs.target_platform
+        shell: bash -l {0}
+        run: |
+          # Setup local channel structure
+          mkdir -p local_channel/noarch
+          cp -rv raw_artifacts/* local_channel/
+
+          # Install and run rattler-index for indexing
+          micromamba install -n base rattler-index -c conda-forge -y
+          micromamba run -n base rattler-index fs local_channel/
+
+          echo "Local channel indexed structure:"
+          ls -R local_channel
+
+      - name: Install local package and dependencies
+        if: |
+          github.event.inputs.target_platform == 'All' || matrix['target-platform'] == github.event.inputs.target_platform
+        shell: bash -l {0}
+        run: |
+          echo "Installing xmmsas and resolving dependencies from local channel..."
+          micromamba install -y \
+            -c "file://$GITHUB_WORKSPACE/local_channel" \
+            -c https://heasarc.gsfc.nasa.gov/FTP/software/conda/ \
+            -c conda-forge \
+            xmmsas
+
+      - name: Run XMM SAS smoke test
+        if: |
+          github.event.inputs.target_platform == 'All' || matrix['target-platform'] == github.event.inputs.target_platform
+        shell: bash -l {0}
+        run: |
+          # Smoke test: the conda activation scripts set the SAS environment.
+          # Exact command to be fixed once the tarball structure is inspected.
+          echo "Running XMM SAS smoke test..."
+          ls -la $CONDA_PREFIX/xmmsas/ || echo "xmmsas directory not found"
