@@ -16,8 +16,7 @@ source:
   - if: target_platform == "linux-64"
     then:
       url: https://heasarc.gsfc.nasa.gov/FTP/xmm/software/sas/22.1.0/Linux/Ubuntu24.04/sas_22.1.0-Ubuntu24.04.tgz
-      # sha256 pending: downloading the tarball to pin this
-      sha256: PENDING_SHA256_LINUX
+      sha256: f8085d71b0231b9b21fc7a4545746c948f4bc5920d7fa7cce953b2b560bed88c
       file_name: sas_22.1.0-Ubuntu24.04.tgz
   # macOS: 14.6.1 (Sonoma) x86_64 pre-built tarball.
   # No Apple Silicon build exists; the same tarball ships in both osx-64 and
