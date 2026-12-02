@@ -29,6 +29,25 @@ after activation. HEASoft must be active first — `sas-setup.sh` requires `$LHE
 which the HEASARC `heasoft` package sets via its own activation scripts (the same
 convention eSASS uses).
 
+## The bundled `pysas` is removed
+
+The HEASARC tarball ships a stale `lib/python/pysas/` (v1.4.1 in `pysas/version.py`,
+inconsistent with the shipped SAS 22.1.0). For this reason the recipe **does not
+install it**: `build.sh` removes `$PREFIX/xmmsas/lib/python/pysas` (and stale
+`__pycache__`/`.pyc` files) at build time. Instead, install the independent
+fork `xmmpysas` (PyPI, `import pysas`), which is backwards compatible and adds
+capabilities — the same approach the Fornax image recipe uses. Install it into
+your environment alongside the package:
+
+```bash
+pip install xmmpysas
+```
+
+`sas-setup.sh` still sets `PYTHONPATH` to `$PREFIX/xmmsas/lib/python`; the empty
+directory is harmless, and `import pysas` resolves via the Python interpreter's
+`site-packages`, where `xmmpysas` lands. The `sasversion` smoke test is not
+affected — it is a compiled binary, not the Python stack.
+
 ## How to install XMM SAS through Conda
 
 The Conda-packaged version of XMM SAS is hosted on a Conda community channel (https://anaconda.org/channels/davidt3).
@@ -36,10 +55,11 @@ The Conda-packaged version of XMM SAS is hosted on a Conda community channel (ht
 To create a minimal new Conda environment (`xmmsas-env`) with XMM SAS installed, you could use the following command:
 
 ```bash
-conda create -c https://heasarc.gsfc.nasa.gov/FTP/software/conda -c conda-forge -n xmmsas-env davidt3::xmmsas
+conda create -c https://heasarc.gsfc.nasa.gov/FTP/software/conda -c conda-forge -n xmmsas-env davidt3::xmmsas python=3.12
+pip install xmmpysas
 ```
 
-The HEASARC channel is specified as an allowed source of packages (`-c https://heasarc.gsfc.nasa.gov/FTP/software/conda`) because the XMM SAS package will install HEASoft as a dependency.
+The HEASARC channel is specified as an allowed source of packages (`-c https://heasarc.gsfc.nasa.gov/FTP/software/conda`) because the XMM SAS package will install HEASoft as a dependency. `python=3.12` is only needed for `xmmpysas` and the Python-based SAS tasks.
 
 ## Build
 
