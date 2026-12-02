@@ -25,14 +25,12 @@ source:
   - if: target_platform == "osx-64"
     then:
       url: https://heasarc.gsfc.nasa.gov/FTP/xmm/software/sas/22.1.0/macOS/14.6/sas_22.1.0-a8f2c2afa-20250303-macOS14.6.1-gcc13.3.0-x86_64.tgz
-      # sha256 pending: downloading the tarball to pin this
-      sha256: PENDING_SHA256_OSX
+      sha256: 35dd4476a42d43f9c97cbd92dbd0d2bf06f245082768ee9716e4c0ec62ab7ce3
       file_name: sas_22.1.0-macOS14.6.1-gcc13.3.0-x86_64.tgz
   - if: target_platform == "osx-arm64"
     then:
       url: https://heasarc.gsfc.nasa.gov/FTP/xmm/software/sas/22.1.0/macOS/14.6/sas_22.1.0-a8f2c2afa-20250303-macOS14.6.1-gcc13.3.0-x86_64.tgz
-      # sha256 pending: downloading the tarball to pin this
-      sha256: PENDING_SHA256_OSX
+      sha256: 35dd4476a42d43f9c97cbd92dbd0d2bf06f245082768ee9716e4c0ec62ab7ce3
       file_name: sas_22.1.0-macOS14.6.1-gcc13.3.0-x86_64.tgz
 
 build:
@@ -50,10 +48,18 @@ requirements:
     - heasoft
 
 tests:
-  # Placeholder smoke test — replace with the real SAS tool once the tarball
-  # structure is inspected (see recipe/build.sh).
+  # Smoke test: activate.d scripts set SAS_DIR and source sas-setup.sh,
+  # putting $PREFIX/xmmsas/bin on PATH; then the SAS version tool must run.
+  # On osx-arm64, do not execute the (x86_64) binary — Rosetta is not
+  # guaranteed to be enabled on the build runner; just verify the file exists.
   - script:
-      - ls $PREFIX/xmmsas
+      - if: target_platform != "osx-arm64"
+        then:
+          - source $PREFIX/etc/conda/activate.d/post_heasoft_xmmsas_activate.sh
+          - sasversion
+      - if: target_platform == "osx-arm64"
+        then:
+          - test -x $PREFIX/xmmsas/bin/sasversion
 
 about:
   homepage: https://www.cosmos.esa.int/web/xmm-newton/sas-download

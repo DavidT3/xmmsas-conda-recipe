@@ -9,6 +9,26 @@ The recipe packages SAS pre-built binaries (no source build) from the HEASARC di
 
 SAS is distributed alongside HEASoft through the HEASARC channel; the package depends on the `heasoft` package from that channel (no explicit version pin — rattler-build solves it).
 
+## Layout inside the conda prefix
+
+The package installs SAS into `$PREFIX/xmmsas/`:
+
+| Path | Contents |
+| ---- | -------- |
+| `bin/` | SAS executables (plus `sasversion`) |
+| `lib/` | Shared libraries used by the SAS binaries |
+| `config/` | Task parameter/info files |
+| `doc/` | Task documentation |
+| `man/` | SAS man pages |
+| `libextra/` | Bundled libraries (gfortran, cfitsio, pgplot, ...) |
+| `sas-setup.sh` / `sas-setup.csh` | SAS init scripts (sourced by conda's `activate.d`) |
+
+Conda's `activate.d`/`deactivate.d` scripts point `SAS_DIR` at the installed tree
+and source `sas-setup.sh`/`sas-setup.csh`, so `sasversion` and the SAS tasks resolve
+after activation. HEASoft must be active first — `sas-setup.sh` requires `$LHEASOFT`,
+which the HEASARC `heasoft` package sets via its own activation scripts (the same
+convention eSASS uses).
+
 ## How to install XMM SAS through Conda
 
 The Conda-packaged version of XMM SAS is hosted on a Conda community channel (https://anaconda.org/channels/davidt3).

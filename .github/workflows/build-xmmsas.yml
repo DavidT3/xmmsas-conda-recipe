@@ -151,7 +151,14 @@ jobs:
           github.event.inputs.target_platform == 'All' || matrix['target-platform'] == github.event.inputs.target_platform
         shell: bash -l {0}
         run: |
-          # Smoke test: the conda activation scripts set the SAS environment.
-          # Exact command to be fixed once the tarball structure is inspected.
+          # Smoke test: activate.d scripts load the SAS environment, so the
+          # SAS version tool should resolve and run. On osx-arm64, do not
+          # execute the x86_64 binary (Rosetta is not guaranteed on runners) —
+          # just verify the tree is present.
           echo "Running XMM SAS smoke test..."
-          ls -la $CONDA_PREFIX/xmmsas/ || echo "xmmsas directory not found"
+          ls -la $CONDA_PREFIX/xmmsas/
+          if [ "${{ matrix.target-platform }}" != "osx-arm64" ]; then
+            sasversion
+          else
+            echo "Skipping sasversion execution on osx-arm64 (x86_64 binary)"
+          fi
