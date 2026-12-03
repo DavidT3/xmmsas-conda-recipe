@@ -1,0 +1,71 @@
+# Recipe for XMM-Newton's SAS (Science Analysis Software System)
+# SAS is distributed as pre-built binaries by the ESA/HEASARC team; this package
+# unpacks and re-packages them (no source build).
+context:
+  name: xmmsas
+  version: ${{ version|default("22.1.0") }}
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  # Linux-64: pre-built Ubuntu 24.04 tarball (glibc 2.39)
+  # Note: the file contains nested archives (common-config, common-doc, ...);
+  # recipe/build.sh handles the extraction and installation.
+  - if: target_platform == "linux-64"
+    then:
+      url: https://heasarc.gsfc.nasa.gov/FTP/xmm/software/sas/22.1.0/Linux/Ubuntu24.04/sas_22.1.0-Ubuntu24.04.tgz
+      sha256: f8085d71b0231b9b21fc7a4545746c948f4bc5920d7fa7cce953b2b560bed88c
+      file_name: sas_22.1.0-Ubuntu24.04.tgz
+  # macOS: 14.6.1 (Sonoma) x86_64 pre-built tarball.
+  # No Apple Silicon build exists; the same tarball ships in both osx-64 and
+  # osx-arm64 packages (works via Rosetta 2 on M1/M2/M3 Macs).
+  - if: target_platform == "osx-64"
+    then:
+      url: https://heasarc.gsfc.nasa.gov/FTP/xmm/software/sas/22.1.0/macOS/14.6/sas_22.1.0-a8f2c2afa-20250303-macOS14.6.1-gcc13.3.0-x86_64.tgz
+      sha256: 35dd4476a42d43f9c97cbd92dbd0d2bf06f245082768ee9716e4c0ec62ab7ce3
+      file_name: sas_22.1.0-macOS14.6.1-gcc13.3.0-x86_64.tgz
+  - if: target_platform == "osx-arm64"
+    then:
+      url: https://heasarc.gsfc.nasa.gov/FTP/xmm/software/sas/22.1.0/macOS/14.6/sas_22.1.0-a8f2c2afa-20250303-macOS14.6.1-gcc13.3.0-x86_64.tgz
+      sha256: 35dd4476a42d43f9c97cbd92dbd0d2bf06f245082768ee9716e4c0ec62ab7ce3
+      file_name: sas_22.1.0-macOS14.6.1-gcc13.3.0-x86_64.tgz
+
+build:
+  number: 0
+  script: build.sh
+  skip:
+    - win
+
+# Pre-built distribution: no compilers/toolchain needed.
+# SAS depends on HEASoft (pulled in from the HEASARC channel).
+requirements:
+  host:
+    - heasoft
+  run:
+    - heasoft
+
+tests:
+  # Smoke test: activate.d scripts set SAS_DIR and source sas-setup.sh,
+  # putting $PREFIX/xmmsas/bin on PATH; then the SAS version tool must run.
+  # On osx-arm64, do not execute the (x86_64) binary — Rosetta is not
+  # guaranteed to be enabled on the build runner; just verify the file exists.
+  - script:
+      - if: target_platform != "osx-arm64"
+        then:
+          - source $PREFIX/etc/conda/activate.d/post_heasoft_xmmsas_activate.sh
+          - sasversion
+      - if: target_platform == "osx-arm64"
+        then:
+          - test -x $PREFIX/xmmsas/bin/sasversion
+
+about:
+  homepage: https://www.cosmos.esa.int/web/xmm-newton/sas-download
+  license: BSD-3-Clause
+  documentation: https://www.cosmos.esa.int/web/xmm-newton/sas-download
+  summary: "XMM-Newton Science Analysis Software System"
+  description: |
+    A packaged version of the XMM-Newton SAS (Science Analysis Software System).
+    Pre-built binaries from the HEASARC distribution; depends on HEASoft from the
+    HEASARC channel.
