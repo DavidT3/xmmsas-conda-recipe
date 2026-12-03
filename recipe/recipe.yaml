@@ -39,12 +39,16 @@ build:
     - win
 
 # Pre-built distribution: no compilers/toolchain needed.
-# SAS depends on HEASoft (pulled in from the HEASARC channel).
+# SAS depends on HEASoft (pulled in from the HEASARC channel) and on perl
+# (SAS's perl-based tasks require Perl >= 5.34; the ESA documents 5.34.1
+# as the version used to build SAS 22.1.0).
 requirements:
   host:
     - heasoft
+    - "perl >=5.34"
   run:
     - heasoft
+    - "perl >=5.34"
 
 tests:
   # Smoke test: activate.d scripts set SAS_DIR and source sas-setup.sh,
