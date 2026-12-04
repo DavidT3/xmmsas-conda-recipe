@@ -19,13 +19,8 @@ source:
       sha256: f8085d71b0231b9b21fc7a4545746c948f4bc5920d7fa7cce953b2b560bed88c
       file_name: sas_22.1.0-Ubuntu24.04.tgz
   # macOS: 14.6.1 (Sonoma) x86_64 pre-built tarball.
-  # No Apple Silicon build exists; the same tarball ships in both osx-64 and
-  # osx-arm64 packages (works via Rosetta 2 on M1/M2/M3 Macs).
-  - if: target_platform == "osx-64"
-    then:
-      url: https://heasarc.gsfc.nasa.gov/FTP/xmm/software/sas/22.1.0/macOS/14.6/sas_22.1.0-a8f2c2afa-20250303-macOS14.6.1-gcc13.3.0-x86_64.tgz
-      sha256: 35dd4476a42d43f9c97cbd92dbd0d2bf06f245082768ee9716e4c0ec62ab7ce3
-      file_name: sas_22.1.0-macOS14.6.1-gcc13.3.0-x86_64.tgz
+  # No Apple Silicon build exists; the same tarball ships in the osx-arm64
+  # package (works via Rosetta 2 on M1/M2/M3 Macs).
   - if: target_platform == "osx-arm64"
     then:
       url: https://heasarc.gsfc.nasa.gov/FTP/xmm/software/sas/22.1.0/macOS/14.6/sas_22.1.0-a8f2c2afa-20250303-macOS14.6.1-gcc13.3.0-x86_64.tgz
