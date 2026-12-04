@@ -5,7 +5,7 @@ This repository contains a Conda recipe for XMM-Newton's SAS (Science Analysis S
 The recipe packages SAS pre-built binaries (no source build) from the HEASARC distribution:
 
 - **Linux-64**: Ubuntu 24.04 pre-built tarball (glibc 2.39)
-- **macOS-64 / macOS-arm64**: macOS 14.6.1 (Sonoma) x86_64 tarball. There is no Apple Silicon build published by the ESA/XMM-Newton team; the same x86_64 binaries ship in both `osx-64` and `osx-arm64` packages. On Apple Silicon Macs, these run via Rosetta 2 (macOS 14.6.1 notes list this as supported via Rosetta). No ARM64-native build exists.
+- **macOS-arm64**: macOS 14.6.1 (Sonoma) x86_64 tarball. There is no Apple Silicon build published by the ESA/XMM-Newton team; the same x86_64 binaries ship in the `osx-arm64` package. On Apple Silicon Macs, these run via Rosetta 2 (macOS 14.6.1 notes list this as supported via Rosetta). No ARM64-native build exists.
 
 SAS is distributed alongside HEASoft through the HEASARC channel; the package depends on the `heasoft` package from that channel (no explicit version pin — rattler-build solves it).
 

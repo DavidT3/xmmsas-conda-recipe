@@ -20,7 +20,6 @@ on:
         options:
           - All
           - linux-64
-          - osx-64
           - osx-arm64
         default: All
       conda_channel_label:
@@ -41,8 +40,6 @@ jobs:
         include:
           - os: ubuntu-latest
             target-platform: linux-64
-          - os: macos-26-intel
-            target-platform: osx-64
           - os: macos-latest
             target-platform: osx-arm64
 
