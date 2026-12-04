@@ -48,6 +48,27 @@ jobs:
           github.event.inputs.target_platform == 'All' || matrix['target-platform'] == github.event.inputs.target_platform
         uses: actions/checkout@v7
 
+      - name: Free up disk space (remove unused toolchains)
+        if: |
+          github.event.inputs.target_platform == 'All' || matrix['target-platform'] == github.event.inputs.target_platform
+        run: |
+          echo "=== Before cleanup ==="
+          df -h
+          # Remove pre-installed toolchains this workflow never uses:
+          # Android SDK, .NET, Haskell, PowerShell.
+          sudo rm -rf /opt/hostedtoolcache/Android* \
+            /usr/share/dotnet \
+            /opt/hostedtoolcache/DotNet* \
+            /usr/local/.ghcup \
+            /opt/ghc \
+            /usr/local/share/powershell \
+            /usr/local/lib/android \
+            || true
+          sudo apt-get clean 2>/dev/null || true
+          docker system prune -a -f >/dev/null 2>&1 || true
+          echo "=== After cleanup ==="
+          df -h
+
       - name: Increase file limits (Linux/macOS)
         if: |
           github.event.inputs.target_platform == 'All' || matrix['target-platform'] == github.event.inputs.target_platform
@@ -94,6 +115,27 @@ jobs:
         if: |
           github.event.inputs.target_platform == 'All' || matrix['target-platform'] == github.event.inputs.target_platform
         uses: actions/checkout@v7
+
+      - name: Free up disk space (remove unused toolchains)
+        if: |
+          github.event.inputs.target_platform == 'All' || matrix['target-platform'] == github.event.inputs.target_platform
+        run: |
+          echo "=== Before cleanup ==="
+          df -h
+          # Remove pre-installed toolchains this workflow never uses:
+          # Android SDK, .NET, Haskell, PowerShell.
+          sudo rm -rf /opt/hostedtoolcache/Android* \
+            /usr/share/dotnet \
+            /opt/hostedtoolcache/DotNet* \
+            /usr/local/.ghcup \
+            /opt/ghc \
+            /usr/local/share/powershell \
+            /usr/local/lib/android \
+            || true
+          sudo apt-get clean 2>/dev/null || true
+          docker system prune -a -f >/dev/null 2>&1 || true
+          echo "=== After cleanup ==="
+          df -h
 
       - name: Download package artifact
         if: |
